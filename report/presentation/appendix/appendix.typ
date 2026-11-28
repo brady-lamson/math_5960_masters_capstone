@@ -1,21 +1,5 @@
 = Appendix
 
-== Vacancy Rate Autocorrelation
-
-*Autocorrelation test: Moran's I* $(alpha = 0.05)$
-
-#align(center )[
-  #set text(size: 9pt)
-  #include "../../paper/tables/morans_i.typ"
-]
-
-Moran's I Hypotheses:
-
-$
-  H_0: rho = 0 \
-  H_a: rho > 0
-$
-
 == ACS Error Distribution
 
 #align(center + horizon)[
@@ -53,21 +37,6 @@ $
   caption: "Plot of land coverage per county."
 ) <cdl_county_map>
 
-== Summary Diagnostics
-
-#align(center + horizon)[
-  #set text(size: 11pt)
-  #include "../../paper/tables/model_diagnostics.typ"
-]
-
-== Diagnostics - Full Model Trace Plots
-
-#align(center + horizon)[
-#figure(
-  image("../../../images/mcmc_trace_full_model.png", width: 80%),
-  caption: "Trace plots from MCMC Draws for the full model (ICAR and CDL covariate)."
-) <mcmc_trace>
-]
 
 == Examining Counties Lost
 #align(center + horizon)[

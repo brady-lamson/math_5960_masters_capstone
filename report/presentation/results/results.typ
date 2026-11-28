@@ -7,6 +7,22 @@
   #include "../../paper/tables/model_summary.typ"
 ]
 
+== Summary Diagnostics
+
+#align(center + horizon)[
+  #set text(size: 11pt)
+  #include "../../paper/tables/model_diagnostics.typ"
+]
+
+== Diagnostics - Full Model Trace Plots
+
+#align(center + horizon)[
+#figure(
+  image("../../../images/mcmc_trace_full_model.png", width: 80%),
+  caption: "Trace plots from MCMC Draws for the full model (ICAR and CDL covariate)."
+) <mcmc_trace>
+]
+
 == Diagnostics - Pair Plots
 
 #align(center + horizon)[
@@ -21,7 +37,8 @@
   #set text(size: 8pt)
   #include "../../paper/tables/model_coefficients.typ"
 ]
-== Results - Example Calculations
+
+#include "examples.typ"
 
 == Estimate Comparisons: Residuals
 

@@ -51,11 +51,13 @@
 #align(horizon)[
   #set text(size: 11pt)
   
-  / Margin of Error to Standard Error: 
+  / Margin of Error (MOE) to Standard Error: 
+    - ACS provides $90%$ MOEs for each estimate.
+    - Convert MOEs to SEs using the corresponding standard normal critical value.
     $
-      sigma = "Margin of Error"/1.645
+      sigma = "MOE"/(z_(1-alpha\/2)) = "MOE"/(z_0.95) = "MOE"/1.645
     $
-  #v(2em)
+  #v(0.5em)
   / Standard Error of Proportion (P = A/B):
     $
       sigma(P_i) = 1 / B sqrt(sigma(A_i)^2 - P^2 times sigma(B)^2)

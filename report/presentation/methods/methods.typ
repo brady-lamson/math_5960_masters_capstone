@@ -24,10 +24,13 @@
 
     where $epsilon_i tilde N(0, sigma_i^2)$ and $mu_i limits(tilde)^"iid" N(0, sigma_(mu)^2)$
 
+  / Components:
     - $Y_i$: Direct estimate of $theta_i$
     - $theta_i$: Population parameter of interest
+    - $epsilon_i$: County survey error
     - $sigma_i^2$: Known survey variance
     - $mu_i$: Area level random effects
+    - $sigma^2_(mu)$: Overall random effect variance
 
 ]
 
@@ -77,7 +80,7 @@
       p(Y_i | theta_i, sigma_i)  = 1/(sqrt(2 pi) sigma_i) exp(- (Y_i - theta_i)^2 / (2 sigma_i^2))
     $
   
-  / $theta_i$ - Posterior Distribution:
+  / $theta_i$ - Conditional Probability Density Function:
     $
       theta_i | beta_0, #betax, #mu_sd tilde N(beta_0 + #xbeta, #mu_sd^2) \
       theta_i | beta_0, #betax, #mu_sd = 1/(sqrt(2 pi) #mu_sd) exp(- (theta_i - (beta_0 + #xbeta) )^2 / (2 #mu_sd^2))
@@ -107,7 +110,7 @@
 
     represent the number of neighbors for each county. 
   
-  / Distribution of County Spatial Effect:
+  / Distribution of County Spatial Effect - ICAR:
     $
       mu_i | {mu_(i != j)} tilde N(sum_(i tilde j) mu_j / d_i, sigma^2_(mu) / d_i),
     $

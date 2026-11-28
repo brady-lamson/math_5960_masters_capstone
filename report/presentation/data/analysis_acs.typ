@@ -23,3 +23,22 @@
   caption: "Distribution of the response before and after the logit transformation."
 ) <response_distribution>
 ]
+
+== Vacancy Rate Autocorrelation
+
+/ Autocorrelation test - Moran's I:
+
+  Setup: One sided test, $alpha = 0.05$
+
+  Hypotheses:
+
+  $
+    H_0: rho = 0 \
+    H_a: rho > 0
+  $
+
+  #align(center )[
+    #set text(size: 9pt)
+    #include "../../paper/tables/morans_i.typ"
+  ]
+
