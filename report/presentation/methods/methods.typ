@@ -121,13 +121,14 @@
 == Bayesian Fay-Herriot (3) - Priors
 
 #align(horizon)[
-  #set text(size: 10pt)
+  #set text(size: 12pt)
 
   - By default `brms` gives covariate coefficients an improper flat prior. This is a uniform prior across the entire real line. 
     - Instead, a $N(0, 1)$ prior was selected $beta_1$. 
   - The same prior is used for both the random effects and spatial effects.
 
   / Priors:
+    #v(0.75em)
     #math.equation(
       $
         p(beta_0) &= t_3(beta_0 | -2.1, 2.5) \

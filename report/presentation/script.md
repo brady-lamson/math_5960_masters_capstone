@@ -241,3 +241,68 @@ As for the spatial random effect, the conditional distribution is shown here. It
 ## Bayesian 3
 
 We need prior distributions for all of the unknown values. That's going to be the intercept, the coefficient for the cdl covariate, and the standard deviation of the random effects. For these priors I mostly stuck with the default priors given by brms. For the intercept, that is a t distribution with 3 degrees of freedom, a mean of -2.1 and a standard deviation of 2.5. For the random effects we have a half-student t distribution with 3 degrees of freedom, a mean of 0 and a standard deviation of 2.5. The half student t distribution has a lower bound of 0, preventing any negative values. The same prior distribution was used for the random effect prior and the spatial random effect prior. Brms defaults to the student t distribution as its a fairly uninformative prior with wider tails than the normal distribution, allowing for greater exploration of the parameter space. The default prior for the cdl coefficient is an improper flat prior. That is a uniform distribution over the entire real line. I instead opted for a normal distribution with a mean of 0 and a standard deviation of 1. 
+
+## Model info and prediction calculation
+
+Some info on the modeling itself here. This is for the bayesian models fit using the brms package. All of them are fit with 10 thousand iterations with 5 thousand warmup iterations with 4 chains. That's 20k post warmup iterations. I do not adjust these values case by case depending on model efficiency. 
+
+For the predictions themselves, I pull them from the expected value of the posterior predictive distribution. This is extremely important as we're working with a hierarchical model. Depending on how your extract your predictions you can get very different results that may not represent what you're trying to estimate. The diagram on this slide is from Andrew Heiss, who wrote a full article detailing the various kinds of prediction methods brms features. I need to point out that the notation here is not 1 to 1 with our formulation, but it's close enough to be useful. It's better than any equivalent I would've made. In our case, that mu is our theta. And we can imagine an error term after that beta xi term. 
+
+To explain, posterior predict pulls from the posterior predictive distribution. That sounds like what we want, but it includes the uncertainty from both error terms. One of those being the known survey variance. That's useful if we're trying to look at new realizations of direct estimates, but we're trying to estimate theta. The true housing vacancy rate. 
+
+Thankfully, because we're working with gaussian distributions, the expected value of Y IS theta. So pulling draws from the expected value of Y pulls from the distribution of theta which does not include the known survey variance. This is exactly what we want. This is a very easy thing to mess up, and this decision only changes the variance of the predictions. The means stay the same here. If you pull from the posterior predictive distribution, it can appear that the precision of the estimates is getting worse when its actually improving. I was confused on this for a long time. This article was the thing that finally cleared it all up for me. 
+
+
+
+
+
+-------------------------------------------
+
+
+
+
+
+# Results
+
+## Aggregate metrics overview
+
+This slide looks at the high level aggregated results of the models. The top row for the acs work as the baseline values to beat. 
+
+Starting with MSE and MAE, we see all of the FH models show some degree of improvement with respect to the ACS baseline. Interestingly enough, the frequentist model fit by emdi performs the best here. I'm not entirely sure why that's the case really. I was never able to fully figure this out. It's overall a small difference, especially when examined on a per estimate level, but it's definitely worth pointing out. The four bayesian models are all almost entirely equivalent here. On MAE, the intercept only bayesian model is technically the best with the ICAR being the worst, but it's a very small very difference overall.
+
+Looking at the mean standard deviation is where we see more differences show up. For the rest of these columns, I can't use the frequentist FH model anymore as it has no measure of uncertainty per county estimate. So I won't be discussing it any further this slide. Again, we see that all the FH models improve by this metric. Indicating that, on average, precision of estimates is improving across the board. The two models featuring spatial effects show the biggest improvement here, with the ICAR and full model having nearly identical results. 
+
+Interval width is really mean interval width, it's just the average across all the counties. A county's interval width comes from its 95% interval. For the ACS results, that's the 95% confidence interval calculated from the direct estimate and margin of error. For Bayesian, it is the credible interval calculated from the expected value of the posterior predictive distribution. These results say the same thing as the mean standard deviation column, but viewed differently. We see the same improvement, with the two spatial models coming out on top. The full model is technically better than the ICAR model, but its hard to say if that magnitude is meaningful in any way. 
+
+ Interval coverage examines the proportion of counties where the true value from the census is captured by these intervals. It's an alternative way of assessing the quality of an estimate. It's important not to only look at the standard deviation reducing, as that increased precision may cause the resulting interval to no longer capture a true value anymore. If we saw a big drop in interval coverage, that'd be an important tradeoff to consider. However, at least from the aggregated metric, that isn't what we see. All Bayesian models capture the true value of more counties than the original ACS estimates. 
+
+ CRPS is an interesting one. It stands for Continuous Ranked Probability Score. It works as a generalization of mean absolute error, built for probabilistic outputs. Instead of only examining the estimate itself, it looks at how accurate the entire estimated distribution is. So an estimate with a mean closer to the true value may still have a worse CRPS if the distribution is very wide. I'd go into more detail on this but the score is nearly identical across all four models. 
+
+So overall, we're seeing improvement moving to the Fay-Herriot estimates, though it's hard to tell at this point if the various FH models are meaningfully different from one another. 
+
+## Diagnostics 1
+
+Before we go deeper into the results, let's check some convergence diagnostics for the bayesian models. These are summary diagnostics, as these models contain a ton of parameters. Not only do they have the coefficients, but there are spatial parameters estimated for every single county. In that sense, I was interested in diagnostics that'd examine the worst case scenario for each model. So the max rhat, and minimum effective sample size. The medians for effective sample size are also included to give insight into the typical values for the model. 
+
+For rhat I'm sticking to the general rule of thumb here, values near or above 1.01 are cause for concern. None of the models exceed that, thankfully, but the full model gets very close and it's noticeably larger than the others. 
+
+Effective sample size gives us insight into a models sampling efficiency. These are all with respect to the 20 thousand post warmup draws each model got. We see some very different results here. The ICAR model is the most efficient of the bunch, and its median bulk effective sample size has no close second. As for values that raise concern, I would point to the full model. It's minimums are very low relative to the number of post warmup draws. It's no reason to throw it out by any means, but it's reason to look closer at what may be happening. 
+
+## Trace plots
+
+Here we see the trace plots for the full model coefficients. We have the intercept, sdcar which represents the standard deviation of the icar component, and proportion corn or soy. At a glance these trace plots aren't concerning. They appear reasonably dense and none of the chains appear to get stuck anywhere. However, the three trace plots are not all equally promising. sdcar is definitely the most densely packed which is good to see. both the intercept and cdl covariate though are very sparse in comparison. They both do seem to explore the parameter space, but they aren't as tightly packed as I would like to see. Again, nothing worth throwing out the model, but it's concerning. 
+
+I don't show the trace plots for the other models here as I felt it would be redundant and none of them showed behavior worth noting. Considering the summary diagnostic results, I want to focus on the full model here. 
+
+## Pair plots
+
+This set of 9 plots examines the distributions of the coefficient posterior draws and their relationships to one another. The diagonal histograms show the coefficients distribution itself. Of note here is the corn soy coefficient distribution in the bottom right. If you look closely, you can see it straddles zero. Most of the density is negative, but a fair amount of it is positive. That is a big problem, as this distribution is the same one used to determine if this coefficient is meaningful or not. Because it straddles 0, that tells us there isn't substantial enough evidence to indicate a non-zero effect for the crop covariate. 
+
+For the 4 plots on the cardinal directions, we see the relationship sdcar shares with the intercept and crop coefficient. What we see here is what we want to see. It's scattered, which indicates that there isn't obvious evidence of collinearity between sdcar and the other coefficients. In laymens terms, it appears to be bringing its own unique information to the table. 
+
+The two diagonal line plots show what we don't want to see. That's the relationship between the cdl coefficient and the intercept. It's almost a perfect negative correlation between the two. What this tells us is that their values are almost perfectly linked with one another. When one goes up, the other goes down. This is problematic for the crop coefficient, as it can be seen as sharing information with the intercept. It's, in a way, really just functioning as another part of the intercept instead of providing its own meaningful information. 
+
+## Model Coefficients 
+
+Okay, model coefficients. I deeply apologize for this table, I didnt have time to present this better. The colors on the rows correspond to the models themselves, which should hopefully aid in readability. Let's go coefficient by coefficient. 
+
