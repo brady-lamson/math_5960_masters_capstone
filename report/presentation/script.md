@@ -253,6 +253,14 @@ To explain, posterior predict pulls from the posterior predictive distribution. 
 Thankfully, because we're working with gaussian distributions, the expected value of Y IS theta. So pulling draws from the expected value of Y pulls from the distribution of theta which does not include the known survey variance. This is exactly what we want. This is a very easy thing to mess up, and this decision only changes the variance of the predictions. The means stay the same here. If you pull from the posterior predictive distribution, it can appear that the precision of the estimates is getting worse when its actually improving. I was confused on this for a long time. This article was the thing that finally cleared it all up for me. 
 
 
+## Predicted logit to vacancy rate
+
+The work on the previous slide simply gives us all of our draws that we need, not the predictions themselves. Each county get its own set of 20,000 post warmup draws. To get estimates for that, we pass those draws through an inverse logit transformation to get them back on the proportion scale and THEN collect the summary metrics we need. On this slide we have the mean as an example, but the same order of operations applies to the standard deviation, percentiles, and so on. Mixing up the order of operations risks getting different results than intended. 
+
+For some help on notation with this equation. "i" represents county i, and j is the index for the draws. So this is taking the mean of all the inverse logit draws of county "i". 
+
+
+
 
 
 
@@ -306,3 +314,52 @@ The two diagonal line plots show what we don't want to see. That's the relations
 
 Okay, model coefficients. I deeply apologize for this table, I didnt have time to present this better. The colors on the rows correspond to the models themselves, which should hopefully aid in readability. Let's go coefficient by coefficient. 
 
+Starting with the intercept, we have a value of about $-2.055$ for all of the models. This value is mostly stable. Transforming this value into a vacancy rate gives us about an $11%$ baseline vacancy rate, assuming no random effects or crop coverage. This value makes sense, as we saw from the ACS analysis that the vacancy rate had a median of $10.7%$ and a mean of $12%$. So it falls around the center. The only differences we see with the intercept come from its variation, which is a lot smaller for both models with random effects. Dropping from 0.045 to 0.014. This changes the bounds from $(10.5\%, 12.3\%)$ to a tighter $(11.1\%, 11.7\%)$. One interesting tidbit which is promising to see is that the estimate and bounds for the frequentist and bayesian intercept only models are nearly identical, with the exact same bounds at least when looking at 3 decimal points.
+
+Moving onto the area level random effects. The estimated between-county standard deviation of the log-odds is about 0.43. This value describes the distribution that all of the county random effects are pulled from. This value is fairly consistent across the three models with it, jumping between 0.427 and 0.433. 
+
+sdcar is the spatial version of the coefficient. This coefficient describes part of the standard deviation of the spatial random effects. It's only a part of it, as the spatial random effects also depends on the number of neighbors a county has. Because of this difference in construction, it's tough to directly compare the magnitudes of this and the random effect sd despite them filling a very similar role. This value hovers around 0.9, only changing to 0.888 when incorporating the crop covariate. 
+
+As for the crop covariate, we return to our earlier concerns. This value is negative in both models with it, indicating a decrease in the log odds as the crop land coverage increases. For the model with only the CDL, this value is -0.385. It's important to note that this change is from a 1 unit increase in crop proportion, which moves from 0 all the way to 1. Or 0% coverage to 100% coverage. Interpretation of shifts within that range would multiply by the land coverage of interest, like 60%. As for the bounds, that's where the problems arise. We see the lower bound sits at around -0.9, and the upper bound rests around 0.101. Again we see that straddling of 0 here, indicating that there isn't substantial evidence of a non-zero effect from this coefficient. The full model has a larger coefficient value, but is similarly uncertain. Because of this and all the previous diagnostic results, we won't be talking about the cdl coefficient for the rest of the presentation. 
+
+## Example calculations 1
+
+To help aid in the interpretation of the standard deviation coefficients I want to show how all these pieces fit together for an actual prediction. First we'll show the frequentist method then check out the bayesian approach. 
+
+At the top here is the formula we'll be applying, like we discussed earlier. And second are the components that we need. Since this is an intercept only model, we  need the intercept, direct estimate, survey variance and overall random effect variance. 
+
+At the bottom we apply the shrinkage value formula we covered earlier. We get 0.883, indicating to us that we won't be moving from the direct estimate much. 
+
+## Example calculations 2
+
+And here we get our FH estimate in its logit form. We can see that we move the direct estimate in the direction to the regression estimate, but its only a slight adjustment so it doesnt move much. We go from a direct estimate of -2.502 to -2.450. 
+
+Transforming it back to the vacancy rate, we can see we moved from a 7.57% rate to a 7.49% rate. So this is an example of how minor some of these adjustments can be. It isn't always a dramatic change for this model. 
+
+## Example calculations 3
+
+Moving to the bayesian example, both the shared random effects and spatial random effects are calculated in nearly the same way. We have a new component not present in earlier slides now. z grundy in square brackets. This z value is the standardized county specific random effect. It's used in conjunction with the overall random effect coefficient we discussed earlier. 
+
+We can see that despite using the same formula, the actual values of the components slightly differ. Interestingly enough for this example, the values for sigma and z appear to swap between the models. The end result is nearly identical though. None of the three models disagree much on the final output for Grundy County. 
+
+But yeah, there isn't a ton to cover here. It's that simple to calculate these estimates by hand once you get all the model parameters. I want to note that this isn't how I actually calculate these estimates in this project. I use the methodology outlined in the methods section earlier. These examples are more of a showcase of how these various estimated coefficients and parameters interact with one another. 
+
+I find it more useful than just staring at a table of coefficients. 
+
+## Estimate comparisons 
+
+Okay so let's actually do some proper estimate by estimate comparisons. These scatterplots compare the absolute residuals of the baseline ACS model with the two Bayesian models, intercept only and ICAR. We'll discuss the frequentist plots later. The colors here are a simple guide to tell if a point is above or below the reference line. 
+
+Starting with the top left, this one compares with the acs with the bayesian intercept only model. We can see that as the ACS residuals grow, the intercept only model appears to be reducing them. The scale of that drop doesn't increase as the magnitude of the acs residual grows, but more of the counties show a reduction in residuals. For the smaller residual counties we see more of a tossup, There is a lot of tossup for the smaller errors. Everything hovers pretty close to the reference line though, so it isn't an enormous change by any means. 
+
+For the top right plot, that compares the ACS with the ICAR random effects model. We overall see similar trends, though the ICAR plot seems to, at times, deviate more from the reference line in either direction than the intercept only model. We see this in the third plot comparing the icar and intercept only. They're very similar, though in some cases the ICAR increases the residual a fair bit. 
+
+## Estimate comparisons SD
+
+This is where it gets a bit more interesting to discuss. The big upside of using a Bayesian approach is we can directly see how the standard deviations change. And we can see, for the top two plots, that both show more of a reduction in standard deviation as the acs standard deviation grows. The ICAR plot shows a more dramatic effect, with more of a scattered change in standard deviation than the almost perfect curve shown by the intercept only model. 
+
+Comparing the two bayesian models, we can see that the ICAR model shows a reduction in standard deviation for almost all of the counties. For the ones where that isn't the case, we see points very close to the reference line. The difference overall is quite small, however. 
+
+## Estimate comparison freq vs bayes
+
+Finally we compare the absolute residuals of the bayesian models to the frequentist one. This slide is of interest as we can examine that MSE and MAE result from earlier. I can't explain the why, but I can at least examine the estimates. Top compares it with the intercept only model. These two should, theoretically, be identical. What we see is that they nearly are, there's a correlation coefficient of 0.999. However, there is some slight nuance here. In nearly every single county the frequentist model has a lower residual than the bayesian one. Its slight and nearly every estimate lies on the reference line, its there. For some reason the bayesian model is causing the slightest shift in the residuals relative to the frequentist model. This is likely due to some extremely slight difference in how emdi and brms handle these calculations. What is promising here is that there aren't any counties where the difference is large. 

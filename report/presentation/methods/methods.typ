@@ -140,18 +140,35 @@
     where $t_3^+$ represents the Student's t distribution with 3 degrees of freedom and a lower bound of 0, otherwise known as a Half-Student-t distribution.
 ]
 
-== Modeling Information and Prediction Calculation
+== Prediction Extraction
 
 #align(horizon)[
-  #set text(size: 10pt)
-
-  - All Bayesian models fit with $10,000$ iterations and $5,000$ warmup iterations across 4 chains.
-    - Total of $20,000$ post-warmup iterations.
+  #set text(size:13pt)
   - County predictions are acquired through the *expected value of the posterior predictive distribution*. 
-    - This is critical as the posterior predictive distribution on its own includes error from the known sampling variance. @brmsPredictionsExplainer
+    - Posterior predictive distribution includes error from the known sampling variance. @brmsPredictionsExplainer
 
+  #set text(size:9pt)
   #figure(
-  image("../../../images/posterior_predict_explainer.png", width: 80%),
+  image("../../../images/posterior_predict_explainer.png", width: 85%),
   caption: "Diagram explaining the various prediction methods present in the brms package. Source: Andrew Heiss, 2022"
-) <brms_prediction_explainer>
+) 
+]
+
+== Predicted Logit to Vacancy rate
+
+#align(horizon)[
+  #set text(size:10pt)
+  Predictions from the previous slide are a collection of logits. To get the estimates themselves we do the following:
+  
+  / Steps:
+    1. *`posterior_epred(model)`:* Obtain draws from expected value of posterior predictive distribution. (previous slide)
+    2. *`inv_logit(posterior_predictions)`:* Transform logit predictions to proportion scale.
+    3. *`colMeans(prop_predictions)`:* Collect mean of proportions for each county.
+
+  With D=20,000 post-warmup draws we get the following:
+  $
+    hat(theta)_i = 1/D sum_(j=1)^D "logit"^(-1)(theta_i^((j)))
+  $
+
+  Where $"logit"^(-1)(x) = 1\/exp(-x)$
 ]

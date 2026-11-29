@@ -7,12 +7,13 @@
 
 #align(horizon)[
   #set text(size: 10pt)
+
   / Formula (intercept only):
     $
       #fh_est &= #gamma_est dot #acs_est + (1 - #gamma_est) dot hat(beta_0)
     $
 
-  / Components:
+  / Components (Grundy County):
 
     $
       hat(beta_0) &= -2.055 quad sigma^2 &= 0.182 \
