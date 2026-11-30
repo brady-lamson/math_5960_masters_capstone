@@ -348,18 +348,84 @@ I find it more useful than just staring at a table of coefficients.
 
 ## Estimate comparisons 
 
-Okay so let's actually do some proper estimate by estimate comparisons. These scatterplots compare the absolute residuals of the baseline ACS model with the two Bayesian models, intercept only and ICAR. We'll discuss the frequentist plots later. The colors here are a simple guide to tell if a point is above or below the reference line. 
+Okay so let's actually do some proper estimate by estimate comparisons. These scatterplots compare the absolute residuals of the baseline ACS model with the two main Bayesian models, intercept only and ICAR. We'll discuss the frequentist plots later. The colors here are a simple guide to tell if a point is above or below the reference line. 
 
-Starting with the top left, this one compares with the acs with the bayesian intercept only model. We can see that as the ACS residuals grow, the intercept only model appears to be reducing them. The scale of that drop doesn't increase as the magnitude of the acs residual grows, but more of the counties show a reduction in residuals. For the smaller residual counties we see more of a tossup, There is a lot of tossup for the smaller errors. Everything hovers pretty close to the reference line though, so it isn't an enormous change by any means. 
+Starting with the top left, this one compares with the acs with the bayesian intercept only model. We can see that as the ACS residuals grow, the intercept only model appears to be reducing them. The scale of that drop doesn't increase as the magnitude of the acs residual grows, but more of the counties show a reduction in residuals. For the smaller residual counties we see more of a tossup. Most of the counties hover pretty close to the reference line though, so it isn't an enormous change by any means. 
 
-For the top right plot, that compares the ACS with the ICAR random effects model. We overall see similar trends, though the ICAR plot seems to, at times, deviate more from the reference line in either direction than the intercept only model. We see this in the third plot comparing the icar and intercept only. They're very similar, though in some cases the ICAR increases the residual a fair bit. 
+For the top right plot, that compares the ACS with the ICAR random effects model. We overall see similar trends, though the ICAR plot seems to, at times, deviate more from the reference line in either direction than the intercept only model. 
+
+We see this in the third plot comparing the icar and intercept only. They're very similar, though in some cases the ICAR increases the residual a fair bit. 
+
+If you were to try and pick a best model just from this it would be tough. Using another model just for this slight change in the residuals in hard to justify I think. The fay herriot definitely helps, but i think there's a fair argument on whether that additional complexity is worth it. We're aren't done yet though. The residuals are only one part of this. 
 
 ## Estimate comparisons SD
 
-This is where it gets a bit more interesting to discuss. The big upside of using a Bayesian approach is we can directly see how the standard deviations change. And we can see, for the top two plots, that both show more of a reduction in standard deviation as the acs standard deviation grows. The ICAR plot shows a more dramatic effect, with more of a scattered change in standard deviation than the almost perfect curve shown by the intercept only model. 
+This is where it gets a bit more interesting to discuss. The big upside of using a Bayesian approach is we can directly see how the standard deviations change. And we can see, for the top two plots, that both show more of a reduction in standard deviation as the acs standard deviation grows. The ICAR plot appears to show a more dramatic effect, with more of a scattered change in standard deviation than the almost perfect curve shown by the intercept only model. This makes the decision a lot more interesting. Not only are we seeing a residual reduction in those high residual counties, we're also seeing an improvement in standard deviations for almost every county.
 
 Comparing the two bayesian models, we can see that the ICAR model shows a reduction in standard deviation for almost all of the counties. For the ones where that isn't the case, we see points very close to the reference line. The difference overall is quite small, however. 
 
 ## Estimate comparison freq vs bayes
 
-Finally we compare the absolute residuals of the bayesian models to the frequentist one. This slide is of interest as we can examine that MSE and MAE result from earlier. I can't explain the why, but I can at least examine the estimates. Top compares it with the intercept only model. These two should, theoretically, be identical. What we see is that they nearly are, there's a correlation coefficient of 0.999. However, there is some slight nuance here. In nearly every single county the frequentist model has a lower residual than the bayesian one. Its slight and nearly every estimate lies on the reference line, its there. For some reason the bayesian model is causing the slightest shift in the residuals relative to the frequentist model. This is likely due to some extremely slight difference in how emdi and brms handle these calculations. What is promising here is that there aren't any counties where the difference is large. 
+Finally we compare the absolute residuals of the two intercept only models. This slide is of interest as we can examine that MSE and MAE result from earlier. I can't explain the why, but I can at least examine the estimates. We can see from the correlation coefficient that these estimates are near perfectly correlated, which is what we want to see. We expect these two models to be equivalent. The estimates not being exactly the same is also fine. Though equivalent, the bayesian estimates do still rely on the distribution of the random draws. What's interesting about this isn't that, it's the direction of the inequality. The bayesian estimates have, almost across the board, worse residuals than the frequentist model. One would expect that it'd be more 50/50 on which model performs better if they were different purely due to random chance. This indicates to me that there is some mechanical explanation for this result. No clue what it is though. I didn't perform any hypothesis tests on this or anything, I just think this result is really interesting. 
+
+This does at least tell us that the behavior is overall fine for the bayesian fay herriot implementation though. If there was more of a scattering further from the reference line there would be cause for concern there. 
+
+## Interval chance outcomes
+
+Earlier during the summary metrics i reported "interval coverage rates". That is the metric about which counties have the true census value captured by the models estimate intervals. The value increased for all the FH models, which at a glance can seem like a 100% positive. These two plots show that there's a bit more of a tradeoff here. The colors represent the status of a true value capture per county. Light grey has the acs and model both capturing, dark grey is both of em miss. Blue is the model capturing a value the acs missed, and red is the opposite. Both plots show all four colors. What's interesting is that if you only look at the interval capture metric you'd think that there's no difference between the intercept only and icar models. But this plot shows they disagree a fair bit. They both have the same NET gain of 2, but ICAR gains 5 new counties and loses 3. Whereas the intercept only gains 4 and loses 2. And the ones they gain are a bit different too! 
+
+This plot continues to reinforce what we have seen this entire presentation. This model, at least my implementation, does help but it isnt always better all the time. 
+
+## Examining counties lost
+
+This table, which I'm sorry is a lot, looks at the counties lost in the previous slide. It's 3 counties, Cedar, Dickinson and Henry. Focusing on the residuals first, we can see the three models mostly agree. These aren't counties where a new estimate is entirely crazy and throws us away from the true value. 
+
+When we look at the true rate and intervals, these are situations where two things are happening. One, the acs is capturing a value on the extreme tip of its interval. These aren't cases where the true value was in the center and no longer is. This is a situation where it was barely captured and a slight shift in estimate towards the mean and a tightening of the bounds causes a miss. 
+
+Second, these are counties that fall either at a tail or near a tail of the ACS distribution. The ACS rate distribution has a minimum of 5%, a 1st quartile of 9% and a max of 39.6%. Dickinson IS the most extreme on the high end and not even the acs estimates went high enough. As such, it makes sense that the FH brought those values down towards the mean. The FH model is still inherently shaped by the distribution of the ACS after all. 
+
+Cedar, the top county here, is an interesting case. The intercept only model brings the estimate more in line with the mean, granting a larger residual. However, the implementation of the spatial random effects actually brings it in line with the original estimate. 
+
+As for the case of counties that were won that previously weren't. Due to time constraints I didnt take a look at those, which is an oversight on my part. My hunch is it's a similar situation, but I can't say that for certain. 
+
+
+
+
+
+
+
+-----------------------
+
+
+# Conclusion
+
+Okay we're nearly at the end here. 
+
+## Limitations
+
+This is a big project, for me, and there is a lot that could have been handled better. First and foremost, the crop data layer covariate. This one is a little disappointing to me. One of the big upsides of the fay-herriot model is the auxiliary covariates, but they aren't magic. Since the FH model has a linear regression component, that fit needs to be good for it to be useful. And the cdl covariate simply didnt have a meaningful relationship with housing vacancy rates. As mentioned previously, this is due to a change in topic. The original response in this project was the proportion of workers in a county that worked in agriculture, where this made a lot more sense. However, that topic isnt one in the decennial census, so it had to be scrapped partway through the semester. 
+
+I do still think this part of the project had value. Working with large raster images is interesting, so I made sure to showcase that in this presentation. I do wish I had the time to find something more appropriate, however. 
+
+Next limitation. this entire project relies on the decennial as a source of truth. This methodology is flawed as it doesnt account for the error in the census itself. According to the US government accountability office, the 2020 census had issues with design shifts, staffing issues and budget uncertainty. They found multiple issues with the 2020 census results. None that touched on the housing vacancy rates in Iowa, but those numbers cant be assumed to be perfect either. On top of that, this methodology is limited to census years. Trying to perform methodologies that span multiple years would be an issue. The further away from the census year you get the less useful those values will be. 
+
+Some other stuff. The focus was on Bayesian version of the fay herriot model, but I did still fit a frequentist model. Only the intercept only one. I did that as a sanity check to assess correct Bayesian implementation. I did not due an equivalent model for the spatial random effects though, so I don't have a way to verify that the results from that model are equivalent to the frequentist version. This decision was a conscious one, I already had too many models to compare. However, it does raise some uncertainty in validity of the spatial random effect results.
+
+Lastly, its a small one but I did rely a lot on packages in R that abstract out almost all of the hard mathematical work here. EMDI implemented the frequentist model, and BRMS functioned as a wrapped for STAN that also had its own icar functionality. I dont think this decision was bad, mind you, it saved me a ton of time and they certainly did a better job than I wouldve been capable of. But it is important to bring up as I am offloading a lot of the intellectual rigor onto these packages. Theres a degree of control you sacrifice by not implementing these models by hand. It's possible doing this manually would have resulted in a deeper understanding of these methods, though personally I think it would have been a poor time sink for a single semester. I think using these packages was the right call, but theres always a give and take. 
+
+## Discussion 
+
+Alright, final slide everyone. Discussion. 
+
+In conclusion, all fay herriot model showed improvement with respect to the MSE and MAE. The frequentist intercept only model was the best performer here, for reasons I dont entirely understand. 
+
+For the Bayesian models, we got to see how they reduce the standard deviations of county estimates. This is a huge benefit to using a Bayesian methodology here. Being able to maintain that measure of uncertainty is a big deal I think and gives this approach a very real niche compared to the frequentist version. 
+
+For stuff that wasnt meaningful, of course is the crop data layer covariate. We saw that it lacked a meaningful relationship with the response, and that carried through to also show diagnostic issues and a coefficient interval straddling zero. 
+
+Lastly, the spatial random effects did appear very meaningful. The ICAR model had very efficient sampling performance and had the best interval width of the models without sacrificing much in the way of residual performance. 
+
+Overall I think it's tough to pick a best model here. It depends on the needs of the statistician I think. The frequentist model is dead simple to fit, though it loses the uncertainty quantification for its estimates. The Bayesian models add complexity but gain that uncertainty. Even the original ACS estimates were very good by default. As always, it comes down to the right tool for job. But I do think this is a very cool model to show off that I didnt know about before. 
+
+
+And thats that. Thanks for listening to me ramble on for an hour. Happy to take any questions or feedback at this point on. 

@@ -36,10 +36,3 @@
   image("../../../images/corn_soy_land_coverage.png", width: 90%),
   caption: "Plot of land coverage per county."
 ) <cdl_county_map>
-
-
-== Examining Counties Lost
-#align(center + horizon)[
-  #set text(size: 10pt)
-  #include "../../paper/tables/missed_counties.typ"
-]

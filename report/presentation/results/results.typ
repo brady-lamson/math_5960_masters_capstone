@@ -71,15 +71,20 @@
 == Estimate Comparisons: Frequentist vs. Bayesian
 
 #align(center + horizon)[
-#figure(
-  grid(
-    columns: 1,
-    [#image("../../../images/residual_scatterplot_int_only_models.png", width: 75%)],
-    [#image("../../../images/residual_scatterplot_icar_int_freq.png", width: 75%)],
+// #figure(
+//   grid(
+//     columns: 1,
+//     [#image("../../../images/residual_scatterplot_int_only_models.png", width: 75%)],
+//     [#image("../../../images/residual_scatterplot_icar_int_freq.png", width: 75%)],
 
-  ),
-  // caption:" "
-)
+//   ),
+//   // caption:" "
+// )
+#set text(size: 9pt)
+  #figure(
+    image("../../../images/residual_scatterplot_int_only_models.png", width: 100%),
+    caption: "Plot comparing the Bayesian and Frequentist intercept only FH models. Red dots are counties where the frequentist model has a lower residual. Blue is where the Bayesian model has the lower residual."
+  )
 ]
 
 == Interval Change Outcomes
@@ -90,4 +95,10 @@
     image("../../../images/county_capture_outcomes.png"),
     caption: "Plots showing the shifts in true value interval capture relative to the ACS intervals."
   ) 
+]
+
+== Examining Counties Lost
+#align(center + horizon)[
+  #set text(size: 10pt)
+  #include "../../paper/tables/missed_counties.typ"
 ]
