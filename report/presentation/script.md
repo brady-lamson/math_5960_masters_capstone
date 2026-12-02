@@ -56,7 +56,7 @@ The second and primary source of data for this project comes from the American C
 
 ## ACS 2
 
-The data from the ACS comes in two primary forms, 1-year and 5-year estimates. The 1-year estimates are less precise but more current, encompassing 12 months of collected data but only providing information on areas with a population size of at least $65,000$ @acsYearVersions. The 5-year estimates are based on 5 years of collected data, and so are more precise but less current. The 5-year estimates also provide information on all areas surveyed, so this even includes sparsely populated county or census tract level data @acsYearVersions. 
+The data from the ACS comes in two primary forms, 1-year and 5-year estimates. The 1-year estimates are less precise but more current, encompassing 12 months of collected data but only providing information on areas with a population size of at least $65,000$ @acsYearVersions. The 5-year estimates are based on 60 months of collected data, and so are more precise but less current. The 5-year estimates also provide information on all areas surveyed, so this even includes sparsely populated county or census tract level data @acsYearVersions. 
 
 This project will be using the 2020 5-year estimates, encompassing survey data from 2016-2020 for each county in Iowa. The variables used correspond to the number of total housing units and vacant housing units. The ratio of the two is used to calculate a vacancy rate for each county in Iowa which functions as the response for this project. 
 
@@ -78,9 +78,11 @@ Zooming into Iowa, and we get a lot more information. This is from the 2010 CDL,
 
 ## ACS processing steps
 
-Before we talk more about that we have to cover the steps needed to get our data ready. Starting with the ACS and Census here. For the census all we gotta do is pull the two variables we need and calculate the vacancy rate.
+Before we talk more about that we have to cover the steps needed to get our data ready. Starting with the ACS and Census here. 
 
-For the acs? I thought transforming this data would be easy, but the errors mean there's a lot going on. We need to convert the margin of error to standard error, get the rate and its standard error, logit transform the rate and then adjust the standard error again. I'll explain all that in a second. 
+I thought transforming the acs data would be easy, but the errors mean there's a lot going on. We need to convert the margin of error to standard error, get the rate and its standard error, logit transform the rate and then adjust the standard error again. I'll explain all that in a second. 
+
+The census is far simpler by comparison, all that is necessary are steps 1 and 3 as we just need the true vacancy rates and no error is provided that needs adjustment. 
 
 The table here shows a snippet of the final result. One row per county. The geometry is here but empty just to show that it exists, really. 
 
@@ -170,11 +172,11 @@ This slide simply shows how the logit transformation changes the distribution of
 
 ## Autocorrelation
 
-To assess the utility of an ICAR component in the Fay-Herriot model, Moran's I tests were performed on both the ACS response and the Census response separately to test for spatial autocorrelation. For this, the `moran.test` function was used from the `spdep` package on CRAN. For each dataset, two tests were performed under the constant risk hypothesis. One test uses binary neighbor encoding, another uses row standardization.
+To assess the utility of an spatial random effect component in the Fay-Herriot model, Moran's I tests were performed on both the ACS response and the Census response separately to test for spatial autocorrelation. For this, the `moran.test` function was used from the `spdep` package on CRAN. For each dataset, two tests were performed under the constant risk hypothesis. One test uses binary neighbor encoding, another uses row standardization.
 
 From the results in the table here, both forms of encoding from both datasets reach the same conclusions at the $alpha = 0.05$ level. There does seem to be evidence of positive autocorrelation of housing vacancy rates under the constant risk hypothesis.
 
-It is worth noting that these tests were primarily used as a diagnostic and a quick check of method feasibility. The risk from incorrectly rejecting the null hypothesis is low, and so additional tests were not performed nor was there any adjustment made to the significance level to account for multiple tests. What these results show is that an ICAR component in the Fay-Herriot model does have some grounding. It isn't being applied to a response with no evidence of spatial autocorrelation. 
+It is worth noting that these tests were primarily used as a diagnostic and a quick check of method feasibility. The risk from incorrectly rejecting the null hypothesis is low, and so additional tests were not performed nor was there any adjustment made to the significance level to account for multiple tests. What these results show is that a spatial component in the Fay-Herriot model does have some grounding. It isn't being applied to a response with no evidence of spatial autocorrelation. 
 
 ## Crop data layer overview
 
@@ -244,8 +246,6 @@ We need prior distributions for all of the unknown values. That's going to be th
 
 ## Model info and prediction calculation
 
-Some info on the modeling itself here. This is for the bayesian models fit using the brms package. All of them are fit with 10 thousand iterations with 5 thousand warmup iterations with 4 chains. That's 20k post warmup iterations. I do not adjust these values case by case depending on model efficiency. 
-
 For the predictions themselves, I pull them from the expected value of the posterior predictive distribution. This is extremely important as we're working with a hierarchical model. Depending on how your extract your predictions you can get very different results that may not represent what you're trying to estimate. The diagram on this slide is from Andrew Heiss, who wrote a full article detailing the various kinds of prediction methods brms features. I need to point out that the notation here is not 1 to 1 with our formulation, but it's close enough to be useful. It's better than any equivalent I would've made. In our case, that mu is our theta. And we can imagine an error term after that beta xi term. 
 
 To explain, posterior predict pulls from the posterior predictive distribution. That sounds like what we want, but it includes the uncertainty from both error terms. One of those being the known survey variance. That's useful if we're trying to look at new realizations of direct estimates, but we're trying to estimate theta. The true housing vacancy rate. 
@@ -290,7 +290,7 @@ So overall, we're seeing improvement moving to the Fay-Herriot estimates, though
 
 ## Diagnostics 1
 
-Before we go deeper into the results, let's check some convergence diagnostics for the bayesian models. These are summary diagnostics, as these models contain a ton of parameters. Not only do they have the coefficients, but there are spatial parameters estimated for every single county. In that sense, I was interested in diagnostics that'd examine the worst case scenario for each model. So the max rhat, and minimum effective sample size. The medians for effective sample size are also included to give insight into the typical values for the model. 
+Before we go deeper into the results, let's check some convergence diagnostics for the bayesian models. These are summary diagnostics, as these models contain a ton of parameters. Not only do they have the coefficients, but there are random effect parameters estimated for every single county. In that sense, I was interested in diagnostics that'd examine the worst case scenario for each model. So the max rhat, and minimum effective sample size. The medians for effective sample size are also included to give insight into the typical values for the model. 
 
 For rhat I'm sticking to the general rule of thumb here, values near or above 1.01 are cause for concern. None of the models exceed that, thankfully, but the full model gets very close and it's noticeably larger than the others. 
 
@@ -324,7 +324,7 @@ As for the crop covariate, we return to our earlier concerns. This value is nega
 
 ## Example calculations 1
 
-To help aid in the interpretation of the standard deviation coefficients I want to show how all these pieces fit together for an actual prediction. First we'll show the frequentist method then check out the bayesian approach. 
+To help aid in the interpretation of the standard deviation coefficients I want to show how all these pieces fit together for an actual prediction on Grundy County. First we'll show the frequentist method then check out the bayesian approach. 
 
 At the top here is the formula we'll be applying, like we discussed earlier. And second are the components that we need. Since this is an intercept only model, we  need the intercept, direct estimate, survey variance and overall random effect variance. 
 
@@ -409,7 +409,7 @@ I do still think this part of the project had value. Working with large raster i
 
 Next limitation. this entire project relies on the decennial as a source of truth. This methodology is flawed as it doesnt account for the error in the census itself. According to the US government accountability office, the 2020 census had issues with design shifts, staffing issues and budget uncertainty. They found multiple issues with the 2020 census results. None that touched on the housing vacancy rates in Iowa, but those numbers cant be assumed to be perfect either. On top of that, this methodology is limited to census years. Trying to perform methodologies that span multiple years would be an issue. The further away from the census year you get the less useful those values will be. 
 
-Some other stuff. The focus was on Bayesian version of the fay herriot model, but I did still fit a frequentist model. Only the intercept only one. I did that as a sanity check to assess correct Bayesian implementation. I did not due an equivalent model for the spatial random effects though, so I don't have a way to verify that the results from that model are equivalent to the frequentist version. This decision was a conscious one, I already had too many models to compare. However, it does raise some uncertainty in validity of the spatial random effect results.
+Some other stuff. The focus was on Bayesian version of the fay herriot model, but I did still fit a frequentist model. Only the intercept only one. I did that as a sanity check to assess correct Bayesian implementation. I did not do an equivalent model for the spatial random effects though, so I don't have a way to verify that the results from that model are equivalent to the frequentist version. This decision was a conscious one, I already had too many models to compare. However, it does raise some uncertainty in validity of the spatial random effect results.
 
 Lastly, its a small one but I did rely a lot on packages in R that abstract out almost all of the hard mathematical work here. EMDI implemented the frequentist model, and BRMS functioned as a wrapped for STAN that also had its own icar functionality. I dont think this decision was bad, mind you, it saved me a ton of time and they certainly did a better job than I wouldve been capable of. But it is important to bring up as I am offloading a lot of the intellectual rigor onto these packages. Theres a degree of control you sacrifice by not implementing these models by hand. It's possible doing this manually would have resulted in a deeper understanding of these methods, though personally I think it would have been a poor time sink for a single semester. I think using these packages was the right call, but theres always a give and take. 
 
