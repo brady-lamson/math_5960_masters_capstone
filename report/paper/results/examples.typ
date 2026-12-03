@@ -1,10 +1,10 @@
 == Estimation Calculation Examples
 
-This section was written to aid in the interpretation of the various coefficients from these models. A brief example for the county of Grundy will be shown across the three types of models. These will be simple examples meant primarily to show what the various components are doing under the hood. These estimates do not need to be calculated manually as each library has means of acquiring the estimates directly, this is purely for demonstration. 
+This section was written to aid in the interpretation of the various coefficients from these models. A brief example for the county of Grundy will be shown across the three types of models. These will be simple examples meant primarily to show what the various components are doing in each model. These estimates do not need to be calculated manually, as each library has means of acquiring the estimates directly, but this will provide additional detail for illumination.
 
 === Intercept Only Model Frequentist
 
-For the model fit using `emdi`, it gives a number of components that fit together to create the Fay-Herriot estimate. The ones used for this example will be the intercept, variance component, the acs direct estimate and the acs estimate variance. The values are as follows:
+For the model fit using `emdi`, it gives a number of components that fit together to create the Fay-Herriot estimate. The ones used for this example will be the intercept, variance component, the ACS direct estimate and the ACS estimate variance. The values are as follows:
 
 #let acs_est = $hat(theta)^("acs")$
 #let acs_var = $hat(sigma^2)^("acs")$
@@ -39,7 +39,7 @@ $
   &approx -2.450
 $
 
-This matches the FH estimate provided by emdi.
+This matches the FH estimate provided by `emdi`.
 
 ```
 > model_fit$ind[1, ]
@@ -85,14 +85,16 @@ As for the ICAR model, it functions identically to the example above. The only d
 $
   hat(beta_0) &= -2.05 \
   sigma_("car") &= 0.90 \
-  z["Grundy"] &= -0.44 \
+  z["Grundy"] &= -0.44,
 $
+
+so that
 
 $
   #fh_est &= hat(beta_0) + sigma_("car") dot z["Grundy"] \
   &= -2.06 + 0.90 dot -0.44 \
   &= -2.06 - 0.39 \
-  &approx -2.44
+  &approx -2.44.
 $
 
-As can be seen from these examples, the estimates for Grundy barely differ at all. It is important to note that these examples do not take into account the difference in precision amongst these estimates. 
+As can be seen from these examples, the estimates for Grundy barely differ. It is important to note that these examples do not take into account the difference in precision amongst these estimates. 

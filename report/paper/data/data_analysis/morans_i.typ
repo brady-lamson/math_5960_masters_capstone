@@ -4,11 +4,11 @@ To assess the utility of an ICAR component in the Fay-Herriot model, Moran's I t
 
 $
   H_0: rho = 0 \
-  H_a: rho > 0
+  H_a: rho > 0.
 $
 
-From the results in the figure below, both forms of encoding from both datasets reach the same conclusions at the $alpha = 0.05$ level. There does seem to be evidence of positive autocorrelation of housing vacancy rates under the constant risk hypothesis. 
+From the results in the figure below, both forms of encoding from both datasets reach the same conclusions at the $alpha = 0.05$ level. There does seem to be evidence of positive autocorrelation of housing vacancy rates.
 
 #include "../../tables/morans_i.typ"
 
-It is worth noting that these tests were primarily used as a diagnostic and a quick check of method feasibility. The risk from incorrectly rejecting the null hypothesis is low, and so additional tests were not performed. What these results show is that an ICAR component in the Fay-Herriot model does have some grounding. It isn't being applied to a response with no evidence of spatial autocorrelation. 
+It is worth noting that these tests were primarily used as a diagnostic and a quick check of method feasibility. The risk from incorrectly rejecting the null hypothesis is low, and so additional tests were not performed. What these results show is that an ICAR component in the Fay-Herriot model is being applied to a response that shows evidence of positive spatial autocorrelation.

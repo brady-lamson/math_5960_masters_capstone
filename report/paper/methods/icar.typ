@@ -8,7 +8,7 @@ Let $W$ represent the binary adjacency matrix where:
 
 $
   w_(i,j) = cases(
-  1 &quad "if counties i and j are adjacent and" i != j,
+  1 &quad "if counties" i "and" j "are adjacent and" i != j,
   0 &quad "otherwise"
 )
 $
@@ -22,7 +22,7 @@ $
 represent the number of neighbors for each county. For this matrix, queen contiguity is used, so counties sharing a boundary or vertex are considered adjacent. From this, define the distribution of $mu_i$ from @fh_theta as 
 
 $
-  mu_i | {mu_(i != j)} tilde N(sum_(i tilde j) mu_j / d_i, sigma^2_(mu) / d_i),
+  mu_i | {mu_(j != i)} tilde N(sum_(i tilde j) mu_j / d_i, sigma^2_(mu) / d_i),
 $
 
 where $i tilde j$ denotes that the regions $i$ and $j$ are neighbors @PORTER201427. This structure allows neighboring counties to have similar random effects adjusted by the number of neighboring counties. 
@@ -32,6 +32,6 @@ The prior distribution for the standard deviation of the spatial random effects 
 #math.equation(
   $
     p(beta_0) &= t_3(beta_0 | -2.1, 2.5) \
-    p(sigma_(mu)) &= t_3^+(sigma_(mu) | 0, 2.5) \
+    p(sigma_(mu)) &= t_3^+(sigma_(mu) | 0, 2.5). 
   $
 )<icar_priors>

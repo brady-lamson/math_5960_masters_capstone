@@ -28,13 +28,13 @@ $
   bold(sigma) &= (sigma_1, sigma_2, dots, sigma_n)
 $
 
-A similar approach can be used to get the joint distribution of $bold(theta)$. Referring back to @fh_theta, the intercept only model can be written as
+A similar approach can be used to get the joint distribution of $bold(theta)$. Referring back to @fh_theta, the marginal density of the intercept only model can be written as
 
 #let mu_sd = $sigma_(mu)$
 
 #math.equation(
   $
-    theta_i | beta_0, #mu_sd = 1/(sqrt(2 pi) #mu_sd) exp(- (theta_i - beta_0)^2 / (2 #mu_sd^2))
+    p(theta_i | beta_0, #mu_sd) = 1/(sqrt(2 pi) #mu_sd) exp(- (theta_i - beta_0)^2 / (2 #mu_sd^2))
   $
 ) <process_distribution>
 
@@ -60,12 +60,12 @@ where $t_3^+$ represents the Student's t distribution with 3 degrees of freedom 
 
 === Full Posterior Distribution
 
-Combining everything together gives:
+Combining these components, we have
 
 $
   p(bold(theta), beta_0, #mu_sd | bold(Y)) &prop p(bold(Y) | bold(theta)) p(bold(theta) | beta_0, #mu_sd) p(beta_0) p(#mu_sd) \
   &prop #y_joint_pdf times #theta_join_pdf \
   &quad times t_3(beta_0 | -2.1, 2.5) \
-  &quad times t_3^+(#mu_sd | 0, 2.5)
+  &quad times t_3^+(#mu_sd | 0, 2.5).
 $
 
