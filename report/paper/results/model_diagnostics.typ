@@ -8,14 +8,30 @@
 
 Starting with the $hat(R)$ values, none exceed the typical guide of $1.01$. The full model gets the closest to this threshold however, landing at $1.008$. As for effective sample sizes, there appear to be large differences in sampling efficiency across models. The ICAR model in particular contains a far larger maximum effective sample size at the bulk. The full model, yet again, has the only value of concern. Its minimum bulk ESS is only 798, which could indicate, alongside its max $hat(R)$ value, that the chains need to be ran for longer to reach convergence. As for the intercept only and CDL models, they appear to have very similar results. 
 
-=== Trace Plots and Paired Scatterplots
+=== Diagnostic Plots
 
-Trace and paired scatter plots were examined for all four Bayesian models using the `bayesplot` package on CRAN. For this report, only the plots from the full model are shown due to its poor diagnostic results. Starting with the trace plots in @mcmc_trace, there don't appear to be any extremely concerning trends to note. All 4 chains appear to explore the distributions for all 3 variables. The `bayesplot` package warns where there are any diverging chains and its output determined that there were none. It is worth pointing out that upon visual inspection, the intercept and prop corn soy trace plots do appear less dense than the sdcar variable.
+#let sdcar = $hat(sigma)_("car")$
+
+Various diagnostic plots were examined for all four Bayesian models using the `bayesplot` package on CRAN. For this report, only the plots from the full model are shown due to its poor diagnostic results. Starting with the trace plots in @mcmc_trace, there don't appear to be any extremely concerning trends to note. All 4 chains appear to explore the distributions for all 3 variables. The `bayesplot` package warns where there are any diverging chains and its output determined that there were none. It is worth pointing out that upon visual inspection, the intercept and `prop_corn_soy` trace plots do appear less dense than the #sdcar variable.
 
 #figure(
-  image("../../../images/mcmc_trace_full_model.png"),
+  image("../../../images/mcmc_trace_full_model.png", width: 100%),
   caption: "Trace plots from MCMC Draws for the full model (ICAR and CDL covariate)."
 ) <mcmc_trace>
+
+The autocorrelation plots in @mcmc_acf show large differences in sampling efficiency between the three variables. The #sdcar shows a steep decline early on, indicating that dependence between successive MCMC draws diminishes quickly. Both the intercept and `prop_corn_soy` variables show a gradual decline, which indicates more persistent autocorrelation and lower sampling efficiency for those variables. 
+
+#figure(
+  image("../../../images/mcmc_acf_full_model.png", width: 100%),
+  caption: "ACF plots from MCMC Draws for the full model (ICAR and CDL covariate)."
+) <mcmc_acf>
+
+The rank plots in @mcmc_rank check chain convergence by pooling all of the draws together and ranking them. Each histogram represents how the draws of a parameter within a given chain were ranked across all chains. Each parameter gets one histogram per chain. The ideal behavior is uniformity across the chains. The #sdcar variable does not show perfect uniformity but it also does not exhibit any extremely problematic trends. The intercept and `prop_corn_soy` parameters, meanwhile, do show concerning behavior. In chains two and four, the rank histograms for the two parameters are almost perfect opposites of one another. This is consistent with the strong negative posterior correlation observed between the parameters in @mcmc_pairs, suggesting substantial dependence in their posterior distributions. Additionally, the pronounced peaks and valleys near the extremes of the rank distributions suggest that these chains are not contributing evenly across the pooled posterior draws. This warrants some caution when interpreting the individual regression coefficients.
+
+#figure(
+  image("../../../images/mcmc_rank_full_model.png"),
+    caption: "Rank histograms from MCMC Draws for the full model (ICAR and CDL covariate)."
+) <mcmc_rank>
 
 #let sdcar = $hat(sigma)_("car")$
 

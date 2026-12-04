@@ -27,6 +27,8 @@ full_pairs <- bayesplot::mcmc_pairs(draws, pars=pars, np=np) +
 
 full_rank <- bayesplot::mcmc_rank_hist(draws, pars=pars) +
     ggtitle("Full Model MCMC Rank Histograms")
+# full_rank_overlay <- bayesplot::mcmc_rank_overlay(draws, pars=pars) +
+#     ggtitle("Full Model MCMC Rank Histograms")
 full_acf <- bayesplot::mcmc_acf(draws, pars=pars) +
     ggtitle("Full Model MCMC Autocorrelation Plots")
 
