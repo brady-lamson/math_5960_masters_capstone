@@ -4,6 +4,10 @@
 
 #link("https://github.com/brady-lamson/math_5960_masters_capstone")
 
+== Posterior Prediction Function comparisons
+
+#include "../plot_grids/posterior_predict_comparisons.typ"
+
 == EMDI and BRMS Code <appendix_code>
 
 #show figure: set align(left)

@@ -26,7 +26,8 @@ basic_scatterplot <- function(
         show_corr=TRUE,
         match_limits=FALSE, 
         abline=FALSE,
-        color_by_abline=FALSE
+        color_by_abline=FALSE,
+        legend=FALSE
     ) {
     # Basic scatterplot of two numeric columns, passed in directly as vectors
     # Also includes the correlation coefficient on the visual
@@ -48,7 +49,15 @@ basic_scatterplot <- function(
     plot_data <- tibble(
         columnA = columnA,
         columnB = columnB
-    ) %>% mutate(position = if_else(columnB > columnA, "Above", "Below or Equal"))
+    # ) %>% mutate(position = if_else(columnB > columnA, "Above", "Below or Equal"))
+    ) %>% mutate(
+        position = case_when(
+            columnB > columnA ~ "Above",
+            columnB < columnA ~ "Below",
+            columnA == columnB ~ "Equal"
+        ),
+        position = factor(position, levels = c("Below", "Above", "Equal"))
+    )
     
     fig <- ggplot(data=plot_data, aes(x=columnA, y=columnB)) +
         # geom_point() +
@@ -59,8 +68,18 @@ basic_scatterplot <- function(
     
     if (color_by_abline == TRUE) {
         fig <- fig + 
-            geom_point(aes(color=position)) +
-            theme(legend.position="none")
+            geom_point(aes(color=position), show.legend = TRUE) +
+            scale_color_manual(
+                values = c(
+                    "Below" = "steelblue",
+                    "Above" = "tomato",
+                    "Equal" = "black"
+                ), 
+                drop=FALSE
+            )
+        if (legend==FALSE){
+            fig <- fig + theme(legend.position="none")
+        }
     } else {
         fig <- fig + geom_point()
     }
@@ -86,22 +105,3 @@ basic_scatterplot <- function(
     
     return(fig)
 }
-
-# Direct estimate vs. se
-# Direct estimate vs. relative se
-# corc <- cor(acs_df$est_prop, acs_df$sd_prop)
-# message <- paste0("italic(r) == ", round(corc, 3))
-# limits <- c(0, max(acs_df$relative_sd_all, acs_df$relative_sd_vacant) + 0.05)
-# 
-# fig <- ggplot(acs_df, aes(x=relative_sd_all, y=relative_sd_vacant)) +
-#     geom_point() +
-#     geom_abline(lty=3) +
-#     labs(title="Relative Standard Errors - Total Housing vs. Vacant Housing") +
-#     xlab("Total Housing SE / Total Housing Units") +
-#     ylab("Vacant Housing SE / Vacant Housing Units") +
-#     xlim(limits) +
-#     ylim(limits) +
-#     annotate("text", x=0.2, y=0.3, label=message, parse=TRUE) +
-#     theme_classic()
-# 
-# fig

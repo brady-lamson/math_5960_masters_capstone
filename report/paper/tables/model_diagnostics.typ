@@ -31,12 +31,14 @@
     align: (left, auto, auto, auto, auto, auto),
     (
       (header: [Model], func: r => model_labels.at(r.model_name)),
-      (header: [Max $hat(r)$], func: r => calc.round(r.max_rhat, digits: 4)),
+      (header: [Max $hat(R)$], func: r => calc.round(r.max_rhat, digits: 4)),
       (header: [Min Bulk ESS], func: r => calc.round(r.min_ess_bulk, digits: 0)),
-      (header: [Med Bulk ESS], func: r => calc.round(r.med_ess_bulk, digits: 0)),
+      // (header: [Med Bulk ESS], func: r => calc.round(r.med_ess_bulk, digits: 0)),
+      (header: [Max Bulk ESS], func: r => calc.round(r.max_ess_bulk, digits: 0)),
       (header: [Min Tail ESS], func: r => calc.round(r.min_ess_tail, digits: 0)),
-      (header: [Med Tail ESS], func: r => calc.round(r.med_ess_tail, digits: 0)),
+      // (header: [Med Tail ESS], func: r => calc.round(r.med_ess_tail, digits: 0)),
+      (header: [Max Tail ESS], func: r => calc.round(r.max_ess_tail, digits: 0)),
     )
   ),
-  caption: "Model diagnostic summary. All models have 20,000 post warmup draws."
+  caption: "Model diagnostic summary. All models have 20,000 post warmup draws. Statistics computed across all 203 model parameters."
 ) <model_diagnostics>

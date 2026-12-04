@@ -14,3 +14,10 @@ and the distribution of $theta_i$ is what is being estimated in this project. An
   image("../../../images/posterior_predict_explainer.png"),
   caption: "Diagram explaining the various prediction methods present in the brms package. Source: Andrew Heiss, 2022"
 ) <brms_prediction_explainer>
+
+@brms_prediction_functions provides a demonstration of this by showing the density curves of all three functions for Grundy County, using draws from the spatial random effects model. In this plot, `posterior_epred()` and `posterior_linpred()` produce identical curves, whereas `posterior_predict()` produces a wider distribution. @posterior_predict_comparisons in the appendix shows how estimates and standard deviations differ across all of the counties. 
+
+#figure(
+  image("../../../images/posterior_prediction_function_comparisons.png", width: 100%),
+  caption: "Posterior density distributions for Grundy County from the spatial random effects (ICAR) model. This compares the draws from the functions `posterior_predict()`, `posterior_epred()` and `posterior_linpred()` from the `brms` package."
+) <brms_prediction_functions>

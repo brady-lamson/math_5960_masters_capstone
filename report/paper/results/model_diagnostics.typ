@@ -6,7 +6,7 @@
 
 #include "../tables/model_diagnostics.typ"
 
-Starting with the $hat(R)$ values, none exceed the typical guide of $1.01$. The full model gets the closest to this threshold however, landing at $1.008$. As for effective sample sizes, there appear to be large differences in sampling efficiency across models. The ICAR model in particular contains a far larger median effective sample size at the bulk. The full model, yet again, has the only value of concern. Its minimum bulk ESS is only 798, which could indicate, alongside its max $hat(R)$ value, that the chains need to be ran for longer to reach convergence. As for the intercept only and CDL models, they appear to have very similar results. 
+Starting with the $hat(R)$ values, none exceed the typical guide of $1.01$. The full model gets the closest to this threshold however, landing at $1.008$. As for effective sample sizes, there appear to be large differences in sampling efficiency across models. The ICAR model in particular contains a far larger maximum effective sample size at the bulk. The full model, yet again, has the only value of concern. Its minimum bulk ESS is only 798, which could indicate, alongside its max $hat(R)$ value, that the chains need to be ran for longer to reach convergence. As for the intercept only and CDL models, they appear to have very similar results. 
 
 === Trace Plots and Paired Scatterplots
 

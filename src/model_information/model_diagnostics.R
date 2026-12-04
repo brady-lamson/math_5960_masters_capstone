@@ -26,8 +26,10 @@ diagnostic_df <- coeff_df %>%
         max_rhat = max(rhat),
         min_ess_bulk = min(ess_bulk),
         med_ess_bulk = median(ess_bulk),
+        max_ess_bulk = max(ess_bulk),
         min_ess_tail = min(ess_tail),
-        med_ess_tail = median(ess_tail)
+        med_ess_tail = median(ess_tail),
+        max_ess_tail = max(ess_tail)
     )
 
 readr::write_csv(diagnostic_df, "data/model_outputs/model_diagnostics.csv")

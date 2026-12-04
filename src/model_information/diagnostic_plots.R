@@ -24,8 +24,16 @@ full_trace <- bayesplot::mcmc_trace(
 ) + ggtitle("Full Model MCMC Trace Plots")
 full_pairs <- bayesplot::mcmc_pairs(draws, pars=pars, np=np) +
     ggtitle("Full Model MCMC Paired Scatterplots")
+
+full_rank <- bayesplot::mcmc_rank_hist(draws, pars=pars) +
+    ggtitle("Full Model MCMC Rank Histograms")
+full_acf <- bayesplot::mcmc_acf(draws, pars=pars) +
+    ggtitle("Full Model MCMC Autocorrelation Plots")
+
 ggsave(full_pairs, filename="images/mcmc_pairs_full_model.png")
 ggsave(full_trace, filename="images/mcmc_trace_full_model.png")
+ggsave(full_rank, filename="images/mcmc_rank_full_model.png")
+ggsave(full_acf, filename="images/mcmc_acf_full_model.png")
 
 # cdl model ---
 fit <- models[[3]]
